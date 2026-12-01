@@ -277,6 +277,87 @@ describe("configuration", () => {
   });
 });
 
+describe("countdown colors", () => {
+  it("AT-001/002/003/005 (REQ-001/002/003/004): 25-minute boundaries, reset, and restart use the session duration", () => {
+    renderApp();
+    expect(time()).toHaveAttribute("class", "time");
+    expect(screen.getByText("Focus", { selector: "strong" })).toBeInTheDocument();
+
+    fireEvent.click(start());
+    advance(20 * 60_000);
+    expect(time()).toHaveTextContent("05:00");
+    expect(time()).toHaveClass("time-warning");
+    advance(3 * 60_000 + 44_000);
+    expect(time()).toHaveTextContent("01:16");
+    expect(time()).toHaveClass("time-warning");
+    advance(1000);
+    expect(time()).toHaveTextContent("01:15");
+    expect(time()).toHaveClass("time-critical");
+
+    fireEvent.click(reset());
+    expect(time()).toHaveTextContent("25:00");
+    expect(time()).toHaveAttribute("class", "time");
+    fireEvent.click(start());
+    expect(time()).toHaveAttribute("class", "time");
+  });
+
+  it("AT-004 (REQ-001/002/003/004): a five-minute break uses 1:00 and 0:15 thresholds", () => {
+    useShortSessions({ focusMin: 1, shortBreakMin: 5 });
+    renderApp();
+    runToEnd(1);
+    expect(screen.getByText("Short break", { selector: "strong" })).toBeInTheDocument();
+    expect(time()).toHaveTextContent("05:00");
+    expect(time()).toHaveAttribute("class", "time");
+
+    fireEvent.click(start());
+    advance(4 * 60_000);
+    expect(time()).toHaveTextContent("01:00");
+    expect(time()).toHaveClass("time-warning");
+    advance(45_000);
+    expect(time()).toHaveTextContent("00:15");
+    expect(time()).toHaveClass("time-critical");
+  });
+
+  it("AT-001/002/005 (REQ-001/002/003/004): settings edits do not shift active thresholds; reset uses the new duration", () => {
+    renderApp();
+    fireEvent.click(start());
+    advance(20 * 60_000);
+    expect(time()).toHaveTextContent("05:00");
+    expect(time()).toHaveClass("time-warning");
+
+    setField(/^Focus duration/, "10");
+    expect(time()).toHaveTextContent("05:00");
+    expect(time()).toHaveClass("time-warning");
+    fireEvent.click(pause());
+    setField(/^Focus duration/, "1");
+    expect(time()).toHaveClass("time-warning");
+    fireEvent.click(start());
+    expect(time()).toHaveClass("time-warning");
+
+    fireEvent.click(reset());
+    expect(time()).toHaveTextContent("01:00");
+    expect(time()).toHaveAttribute("class", "time");
+    fireEvent.click(start());
+    advance(48_000);
+    expect(time()).toHaveTextContent("00:12");
+    expect(time()).toHaveClass("time-warning");
+    advance(9000);
+    expect(time()).toHaveTextContent("00:03");
+    expect(time()).toHaveClass("time-critical");
+  });
+
+  it("AT-005 (REQ-004): a completed session starts the next configured duration in its default color", () => {
+    useShortSessions({ focusMin: 1, shortBreakMin: 5 });
+    renderApp();
+    runToEnd(1);
+    expect(screen.getByText("Short break", { selector: "strong" })).toBeInTheDocument();
+    expect(time()).toHaveTextContent("05:00");
+    expect(time()).toHaveAttribute("class", "time");
+    fireEvent.click(start());
+    expect(time()).toHaveAttribute("class", "time");
+  });
+});
+
 describe("theme modes", () => {
   it("AT-001 (REQ-001, REQ-005, REQ-008): offers Light, Dark and System with System selected by default", () => {
     renderApp();

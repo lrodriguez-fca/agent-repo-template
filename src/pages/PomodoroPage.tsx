@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSessionEnd, useTheme, useTimer } from "../hooks";
 import { SettingsForm } from "../components/SettingsForm";
 import { ThemeControl } from "../components/ThemeControl";
-import { formatTime, SESSION_LABEL } from "../lib/timer";
+import { countdownTone, formatTime, SESSION_LABEL } from "../lib/timer";
 import { endMessage, notificationsSupported, requestNotificationPermission, showSystemNotification } from "../lib/notify";
 import { playAlert, primeAudio } from "../lib/sound";
 
@@ -18,6 +18,7 @@ export function PomodoroPage() {
 
   const running = state.status === "running";
   const time = formatTime(state.remainingMs);
+  const tone = countdownTone(state.remainingMs, state.sessionDurationMs);
 
   // REQ-028
   useEffect(() => {
@@ -71,7 +72,7 @@ export function PomodoroPage() {
             Session: <strong>{SESSION_LABEL[state.session]}</strong>
           </span>
         </p>
-        <p className="time" data-testid="time">
+        <p className={`time${tone === "default" ? "" : ` time-${tone}`}`} data-testid="time">
           <span className="visually-hidden">Time remaining: </span>
           {time}
         </p>

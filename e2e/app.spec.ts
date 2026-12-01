@@ -29,6 +29,60 @@ test("AT-017 (REQ-024, REQ-026): axe (incl. contrast) finds no WCAG 2.2 AA viola
   expect(results.violations).toEqual([]);
 });
 
+test("AT-006 (REQ-001, REQ-002): countdown colors meet AA contrast in both themes and remain textual", async ({ page }) => {
+  await page.clock.install();
+  for (const [theme, warning, critical] of [
+    ["Light", "rgb(121, 85, 0)", "rgb(176, 0, 32)"],
+    ["Dark", "rgb(255, 209, 102)", "rgb(255, 140, 154)"],
+  ]) {
+    await page.goto("/");
+    await page.getByRole("radio", { name: theme }).check();
+    await page.getByRole("button", { name: "Start" }).click();
+
+    await page.clock.fastForward(20 * 60_000);
+    await page.clock.runFor(500);
+    const time = page.getByTestId("time");
+    await expect(time).toHaveText(/Time remaining: \d{2}:\d{2}/);
+    await expect(time).toHaveClass("time time-warning");
+    const warningContrast = await time.evaluate((el) => {
+      const luminance = (color: string) => {
+        const [r, g, b] = color.match(/\d+/g)!.map(Number).map((value) => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const fg = luminance(getComputedStyle(el).color);
+      const bg = luminance(getComputedStyle(document.body).backgroundColor);
+      return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    });
+    expect(await time.evaluate((el) => getComputedStyle(el).color)).toBe(warning);
+    expect(warningContrast).toBeGreaterThanOrEqual(4.5);
+    const warningBox = await time.boundingBox();
+
+    await page.clock.fastForward(3 * 60_000 + 45_000);
+    await page.clock.runFor(500);
+    await expect(time).toHaveText(/Time remaining: \d{2}:\d{2}/);
+    await expect(time).toHaveClass("time time-critical");
+    const criticalContrast = await time.evaluate((el) => {
+      const luminance = (color: string) => {
+        const [r, g, b] = color.match(/\d+/g)!.map(Number).map((value) => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const fg = luminance(getComputedStyle(el).color);
+      const bg = luminance(getComputedStyle(document.body).backgroundColor);
+      return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    });
+    expect(await time.evaluate((el) => getComputedStyle(el).color)).toBe(critical);
+    expect(criticalContrast).toBeGreaterThanOrEqual(4.5);
+    expect(await time.boundingBox()).toEqual(warningBox);
+    await expect(page.locator(".session strong")).toHaveText("Focus");
+  }
+});
+
 test("AT-017 (REQ-024): keyboard operation shows a visible focus indicator", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
