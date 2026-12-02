@@ -4,8 +4,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function advance(page: Page, ms: number) {
-  await page.clock.fastForward(ms - 250);
-  await page.clock.runFor(250);
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.setFixedTime(now + ms);
 }
 
 async function expectVisibleFocus(target: Locator) {
@@ -20,7 +20,7 @@ for (const [theme, background] of [["Light", "rgb(255, 255, 255)"], ["Dark", "rg
   for (const width of [320, 1280]) {
     test(`spec 11 AT-006: ${theme} at ${width}px has accessible countdown states without layout changes`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.clock.install();
+      await page.clock.setFixedTime(new Date("2024-12-10T08:00:00Z"));
       await page.goto("/");
       await page.getByRole("radio", { name: theme }).check();
       const time = page.getByTestId("time");
@@ -76,7 +76,7 @@ for (const [theme, background] of [["Light", "rgb(255, 255, 255)"], ["Dark", "rg
   }
 
   test(`spec 11 REQ-001/002: ${theme} keyboard focus and names survive countdown changes`, async ({ page }) => {
-    await page.clock.install();
+    await page.clock.setFixedTime(new Date("2024-12-10T08:00:00Z"));
     await page.addInitScript((mode) => localStorage.setItem("pomodoro.theme", mode), theme.toLowerCase());
     await page.goto("/");
     await page.keyboard.press("Tab");

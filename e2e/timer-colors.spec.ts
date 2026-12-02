@@ -1,14 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Advance the wall clock without executing thousands of interval callbacks,
-// then allow the timer's next 250 ms tick to render the new remaining time.
 async function advance(page: Page, ms: number) {
-  await page.clock.fastForward(ms - 250);
-  await page.clock.runFor(250);
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.setFixedTime(now + ms);
 }
 
 test("spec 11 AT-001/002/003/004/005 (REQ-001, REQ-002, REQ-003, REQ-004): real session boundaries and transitions scale", async ({ page }) => {
-  await page.clock.install();
+  await page.clock.setFixedTime(new Date("2024-12-10T08:00:00Z"));
   await page.goto("/");
   const time = page.getByTestId("time");
   const start = page.getByRole("button", { name: "Start" });
@@ -50,7 +48,7 @@ test("spec 11 AT-001/002/003/004/005 (REQ-001, REQ-002, REQ-003, REQ-004): real 
 });
 
 test("spec 11 AT-001/002/004/005 (REQ-001, REQ-002, REQ-003, REQ-004): settings, paused red, reset and new session", async ({ page }) => {
-  await page.clock.install();
+  await page.clock.setFixedTime(new Date("2024-12-10T08:00:00Z"));
   await page.goto("/");
   const time = page.getByTestId("time");
   const start = page.getByRole("button", { name: "Start" });
