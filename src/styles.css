@@ -6,6 +6,8 @@
   --accent: #0b5cad;
   --accent-fg: #ffffff;
   --error: #b00020;
+  --timer-warning: #795500;
+  --timer-critical: #b00020;
   --border: #6b6b6b;
   --focus: #005fcc;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -19,6 +21,8 @@
   --accent: #93c5fd;
   --accent-fg: #101820;
   --error: #ff8c9a;
+  --timer-warning: #ffd166;
+  --timer-critical: #ff8c9a;
   --border: #9da3ab;
   --focus: #ffd166;
 }
@@ -70,6 +74,14 @@ h1 {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   margin: 0.25rem 0;
+}
+
+.time-warning {
+  color: var(--timer-warning);
+}
+
+.time-critical {
+  color: var(--timer-critical);
 }
 
 .count {
