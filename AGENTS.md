@@ -10,9 +10,12 @@ Vite, TypeScript, Vitest + Testing Library (unit/component, axe), Playwright + a
 - Tests reference requirement IDs (`REQ-###`) and acceptance test IDs (`AT-###`) in their names.
 
 ## Conventions
-- Spec-driven: no feature code without a merged spec in `docs/specs/`.
-- Specs use EARS requirement syntax; each requirement has an ID (e.g. `REQ-001`).
-- Agents execute; humans decide. Two human gates: spec PR approval and final PR merge.
+- Issue-driven: no feature implementation until the GitHub issue has human-applied
+  `requirements-approved`. The approved issue body is authoritative; existing
+  `docs/specs/` files are historical/reference material.
+- Requirements use EARS syntax; each requirement has an ID (e.g. `REQ-001`).
+- Agents execute; humans decide. Two human gates: requirements approval on the issue
+  and review/merge of the implementation PR.
 - Quality gate order (always): testing, accessibility, performance, code-review, security.
 
 ## Agents
