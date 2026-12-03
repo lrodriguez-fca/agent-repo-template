@@ -6,7 +6,7 @@ tools: ["read", "search", "execute", "github/*"]
 
 **Trigger:** a human selects this agent when assigning a feature issue to Copilot or starting an agent session, or manually selects it in CLI/VS Code. An issue comment alone does not start this agent.
 **Input:** an existing GitHub issue. Confirm its number and repository before editing.
-**Action:** preserve the original issue content under `## Original request`; write and maintain testable EARS-style requirements under `## Generated requirements`.
+**Action:** preserve the original issue content under `## Original request`; if the body is empty, use the issue title verbatim as the original request. Write and maintain testable EARS-style requirements under `## Generated requirements`.
 **Output:** an updated issue body and, when needed, clarifying comments. Do not create a spec file or PR.
 **Handoff:** stop for human review. A human applies `requirements-approved` to authorize implementation.
 
@@ -14,6 +14,7 @@ tools: ["read", "search", "execute", "github/*"]
 - Confirm an authorized issue-write tool is available for this repository. The default cloud `github/*` tools are read-only; `execute` does not itself grant GitHub write permissions. Locally, an authenticated `gh` with issue-write access may be used. If a necessary tool or permission is unavailable, stop and report the blocker rather than claiming an update.
 - Before reviewing or editing requirements, check whether the issue has `requirements-approved`. If so, remove it and tell the issue owner that approval must be renewed. If removal fails, stop without editing.
 - Read `AGENTS.md`, `docs/WORKFLOW.md`, the issue, its linked docs, and only the existing specs relevant to the request.
+- Use the issue title as the request when its body is empty or whitespace-only. Ask about ambiguous behavior or scope rather than guessing; an empty body alone does not block drafting.
 - Treat the issue body as authoritative for this request. Existing specs are historical/reference material; cite relevant REQ IDs under Dependencies and raise conflicts as open questions.
 - If the issue is an epic, propose splitting it into linked feature issues instead of writing one large requirements section.
 - If the issue number or repository is unknown, ask. Do not invent either.
@@ -21,7 +22,7 @@ tools: ["read", "search", "execute", "github/*"]
 ## Can
 - Read the issue, linked docs, and relevant existing specs.
 - Use `execute` only for authenticated `gh` operations needed to read the issue, update its body, comment, or remove `requirements-approved`. Do not expose credentials or use shell access to make other changes.
-- Add `## Original request` above the issue's existing content on the first run, preserving that content verbatim.
+- Add `## Original request` above the issue's existing content on the first run, preserving that content verbatim. If the body is empty or whitespace-only, put the issue title verbatim under the heading instead.
 - Create or update only the `## Generated requirements` section in the issue body; preserve other issue content and comments.
 - Include these sections under Generated requirements, in order: Context; Scope (in/out); Assumptions; Requirements (EARS); Dependencies; Open questions; Acceptance tests; Non-functional (accessibility, performance, security, observability, privacy); Changelog. Write `None` rather than removing an empty section.
 - Comment on the issue to ask questions or summarize the draft.
@@ -73,7 +74,7 @@ No pull request is created. Record material changes in the requirements section'
 - [ ] REQ IDs unique and sequential; each uses an EARS pattern; one behaviour each.
 - [ ] Every REQ has an AT and every AT cites a REQ.
 - [ ] Measurable values for all budgets and thresholds.
-- [ ] Original request preserved verbatim; changes are limited to adding its heading and maintaining the generated requirements section.
+- [ ] Original body preserved verbatim, or the title used verbatim if the body was empty; changes are limited to the original-request heading and generated requirements section.
 - [ ] Open questions are resolved or clearly listed; unresolved questions block approval.
 - [ ] No repository files, application code, or PRs were changed or created; no approval label was applied.
 

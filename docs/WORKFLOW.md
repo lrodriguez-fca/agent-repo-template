@@ -19,7 +19,9 @@ the final human review and merge gate.
 ## Requirements approval
 
 - The requirements agent preserves the issue's original content under `## Original request`
-  and maintains a `## Generated requirements` section below it.
+  and maintains a `## Generated requirements` section below it. If the body is empty or
+  whitespace-only, it uses the issue title verbatim as the original request and asks
+  about any remaining ambiguity.
 - The agent may update the issue body and comment on the issue. It may remove
   `requirements-approved` when rerun on an issue carrying that label, but only a human
   applies it after reviewing the current issue body.
