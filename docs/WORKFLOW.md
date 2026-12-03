@@ -33,18 +33,46 @@ the final human review and merge gate.
 
 ## Triggering
 
-Start the requirements workflow by assigning a feature issue to Copilot, commenting
-`@copilot use the requirements agent` on the issue, or manually starting the
-requirements agent in CLI/VS Code with the issue number. The orchestrator routes
-feature issues to requirements first and stops for human approval.
+On GitHub, assign the feature issue to Copilot and select `requirements` in the
+custom-agent dropdown. Alternatively, start an agent session with `requirements`
+selected, or select it in CLI/VS Code and provide the repository and issue number.
+An `@copilot` issue comment alone does not start the agent; this repository has no
+comment-triggered requirements automation.
+
+GitHub documents that issue assignment starts a cloud-agent task that raises a PR,
+which conflicts with this workflow's no-spec-PR goal. Prefer a manually started
+session for requirements-only work; selecting an agent does not override platform
+behavior. See [GitHub's issue-assignment instructions](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-on-github#assigning-an-issue-to-copilot).
+
+The orchestrator routes feature issues to requirements first and stops for human
+approval. In an issue-assigned cloud session, comments added after assignment do not
+automatically resume the agent. After answering an open question, start another
+session with `requirements` selected.
 
 For PR work, comment `@copilot use the orchestrator agent` on the PR.
 See `.github/agents/orchestrator.agent.md`.
+
+## Issue-write access
+
+The requirements agent needs access to read and update issue bodies, post comments,
+and remove the approval label. In CLI/VS Code, it can use an authenticated `gh`
+with issue-write access, subject to the session's tool permissions. It stops and
+reports an error if it cannot perform a required operation.
+
+The cloud agent's default `github/*` MCP tools are read-only; selecting the agent
+does not grant issue-write access. For cloud use, a repository administrator must
+configure and authorize a write-capable tool, and ensure the agent's `tools` list
+includes its server/tool name. See GitHub's [MCP configuration guide](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/configure-mcp-servers).
+Grant only the access needed for the workflow and store credentials as Agents
+secrets, never in the repository. Write access may also allow applying labels:
+the human-only approval rule is an instruction, not a permission boundary.
 
 Principles: agents start on execution, humans decide; ask when ambiguous; security runs
 last; agent definitions change only via reviewed PRs; swap tool connections (MCP), not agents.
 
 ## Required secrets / variables
-None required currently. The New Relic (`NEWRELIC_MCP_URL`, `NEWRELIC_API_KEY`) and Figma (`FIGMA_MCP_URL`)
-MCP connections are commented out in `observability.agent.md` and `design-ui.agent.md`; add these secrets under
-repo Settings > Environments > `copilot` when re-enabling them.
+The requirements agent profile does not configure an issue-write credential. Cloud
+issue-write tools may require Agents secrets; follow the provider's setup instructions. The New Relic
+(`NEWRELIC_MCP_URL`, `NEWRELIC_API_KEY`) and Figma (`FIGMA_MCP_URL`) MCP connections
+are commented out in `observability.agent.md` and `design-ui.agent.md`; add these
+secrets when re-enabling them.
