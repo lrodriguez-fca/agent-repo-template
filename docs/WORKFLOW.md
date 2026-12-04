@@ -2,6 +2,7 @@
 
 ```
 feature issue -> requirements agent updates issue body
+              -> agent applies `ready-for-review`
               -> [HUMAN reviews and applies `requirements-approved`]
               -> implementer (Copilot cloud agent) builds from that issue, opens PR
               -> optional specialists (dependency-review, design-ui, documentation, coverage, repository-setup)
@@ -22,14 +23,21 @@ the final human review and merge gate.
   and maintains a `## Generated requirements` section below it. If the body is empty or
   whitespace-only, it uses the issue title verbatim as the original request and asks
   about any remaining ambiguity.
+- After writing a complete draft with no unresolved open questions, the requirements
+  agent removes `ready-for-review` at the start of a rerun and reapplies it after the
+  successful update. It must not apply this label while open questions remain.
+- `ready-for-review` means requirements were drafted for human review; it is not an
+  approval signal. Humans apply `requirements-approved` only after reviewing the draft.
 - The agent may update the issue body and comment on the issue. It may remove
   `requirements-approved` when rerun on an issue carrying that label, but only a human
   applies it after reviewing the current issue body.
 - The issue body is approved only while `requirements-approved` is present. Humans must
   remove the label before editing requirements themselves. If requirements change during
   implementation, pause the implementer and resume only after human review and relabeling.
-- A human repository maintainer creates the `requirements-approved` label once; only
-  human reviewers apply it to issues. Unresolved open questions block approval and implementation.
+- A human repository maintainer creates the `ready-for-review` and
+  `requirements-approved` labels once. The requirements agent may apply or remove
+  `ready-for-review`; only human reviewers apply `requirements-approved`. Unresolved
+  open questions block readiness, approval, and implementation.
 - The implementer checks the label before starting and before opening/updating its PR.
   If the label is absent, it stops and asks for human review.
 
