@@ -2,7 +2,8 @@
 
 ```
 feature issue -> requirements agent updates issue body
-              -> agent applies `ready-for-review`
+              -> agent applies `open-questions` if any remain unanswered;
+                 otherwise applies `ready-for-review`
               -> [HUMAN reviews and applies `requirements-approved`]
               -> implementer (Copilot cloud agent) builds from that issue, opens PR
               -> optional specialists (dependency-review, design-ui, documentation, coverage, repository-setup)
@@ -24,8 +25,10 @@ the final human review and merge gate.
   whitespace-only, it uses the issue title verbatim as the original request and asks
   about any remaining ambiguity.
 - After writing a complete draft with no unresolved open questions, the requirements
-  agent removes `ready-for-review` at the start of a rerun and reapplies it after the
-  successful update. It must not apply this label while open questions remain.
+  agent removes both status labels at the start of a rerun and, after a successful
+  update, applies `ready-for-review`. If any questions remain unanswered, it instead
+  applies `open-questions` and stops for human input.
+- `ready-for-review` and `open-questions` are mutually exclusive status labels.
 - `ready-for-review` means requirements were drafted for human review; it is not an
   approval signal. Humans apply `requirements-approved` only after reviewing the draft.
 - The agent may update the issue body and comment on the issue. It may remove
@@ -34,10 +37,11 @@ the final human review and merge gate.
 - The issue body is approved only while `requirements-approved` is present. Humans must
   remove the label before editing requirements themselves. If requirements change during
   implementation, pause the implementer and resume only after human review and relabeling.
-- A human repository maintainer creates the `ready-for-review` and
+- A human repository maintainer creates the `ready-for-review`, `open-questions`, and
   `requirements-approved` labels once. The requirements agent may apply or remove
-  `ready-for-review`; only human reviewers apply `requirements-approved`. Unresolved
-  open questions block readiness, approval, and implementation.
+  `ready-for-review` and `open-questions`; only human reviewers apply
+  `requirements-approved`. Unresolved open questions block review readiness, approval,
+  and implementation.
 - The implementer checks the label before starting and before opening/updating its PR.
   If the label is absent, it stops and asks for human review.
 
@@ -65,7 +69,8 @@ See `.github/agents/orchestrator.agent.md`.
 ## Issue-write access
 
 The requirements agent needs access to read and update issue bodies, post comments,
-and remove the approval label. In CLI/VS Code, it can use an authenticated `gh`
+and apply or remove the `ready-for-review` and `open-questions` labels, as well as remove
+`requirements-approved`. In CLI/VS Code, it can use an authenticated `gh`
 with issue-write access, subject to the session's tool permissions. It stops and
 reports an error if it cannot perform a required operation.
 
