@@ -1,7 +1,7 @@
 ---
 name: requirements
 description: Turns a feature request into testable EARS-style requirements on its GitHub issue. Asks when anything is ambiguous.
-tools: ["read", "search", "execute", "github/*"]
+tools: ["read", "search", "execute", "github/*", "vscode/askQuestions"]
 ---
 
 **Trigger:** a human selects this agent when assigning a feature issue to Copilot or starting an agent session, or manually selects it in CLI/VS Code. An issue comment alone does not start this agent.
@@ -36,11 +36,34 @@ tools: ["read", "search", "execute", "github/*"]
 - Apply `requirements-approved`, mark requirements approved, or imply approval in the issue body. The human-applied label is the only approval signal.
 
 ## Ambiguity
-Follow the `ambiguity-escalation` format: state what is unclear, 2-3 plausible interpretations, your recommendation,
-and what is blocked. Ask one question at a time. Record each question under "Open questions" and post it on the issue.
-Stop until a human answers. The issue is not ready for approval while any open question is unresolved; record each
-answer and the REQ it affected. Issue comments added after an assignment do not automatically resume a cloud
-session; a human must start another session with this agent after answering.
+Follow the `ambiguity-escalation` format: state what is unclear, the relevant evidence, and what is blocked. Where known,
+give 2-3 plausible interpretations, their tradeoffs, and your recommendation; otherwise ask an open-ended question.
+Ask one question at a time. Check the issue body and comments for existing questions and human answers before asking;
+do not post duplicate questions. Record each answer and the REQ it affected in the issue body.
+
+### Interactive local sessions (CLI or VS Code)
+- Ask the engineer directly and wait for an answer. Use the host's interactive question tool when available
+  (`vscode/askQuestions` in the VS Code Local harness); otherwise ask in chat and wait for the next response.
+- For multiple-choice questions, offer an explicit "Stop and investigate" option in addition to the plausible
+  answers and allow an alternative answer. For open-ended questions, also tell the engineer they may stop to
+  investigate. Never treat a recommendation, a declined prompt, or an unanswered question as a decision.
+- If the engineer answers, incorporate the decision and continue asking remaining questions in the same session.
+  Once all questions are resolved, update the issue, apply `ready-for-review`, and stop for human review;
+  never apply `requirements-approved`.
+- If the engineer chooses to stop, declines, or cannot answer, save the draft and answers received so far in the
+  issue body, list known unresolved questions under "Open questions", and mark any incomplete requirements or
+  acceptance tests as incomplete rather than inventing details. After the successful update, apply
+  `open-questions` and post the current unanswered question on the issue unless it is already open. Stop and
+  tell the engineer to investigate and continue this session or start a new `requirements` session.
+  Do not post questions that were answered locally.
+- If no interactive input is available, use the non-interactive workflow below. If a required issue update,
+  label change, or comment fails, report the failure and do not claim the handoff succeeded.
+
+### Non-interactive sessions
+Record known unanswered questions under "Open questions". After updating the issue, apply `open-questions`, post
+the current question unless it is already open, and stop for a human answer. Issue comments added
+after an assignment do not automatically resume a cloud session; a human must start another session with this
+agent after answering. Unresolved questions block review readiness and approval in every environment.
 
 ## EARS patterns
 - Ubiquitous: "The <system> shall <response>."
@@ -74,8 +97,8 @@ No pull request is created. Record material changes in the requirements section'
 ## Self-check before completing the issue update
 - [ ] All template sections present, in order (write `None` rather than deleting one).
 - [ ] REQ IDs unique and sequential; each uses an EARS pattern; one behaviour each.
-- [ ] Every REQ has an AT and every AT cites a REQ.
-- [ ] Measurable values for all budgets and thresholds.
+- [ ] Every REQ has an AT and every AT cites a REQ, or missing coverage is identified as incomplete in a blocked draft.
+- [ ] Budgets and thresholds are measurable, or identified as incomplete in a blocked draft.
 - [ ] Original body preserved verbatim, or the title used verbatim if the body was empty; changes are limited to the original-request heading and generated requirements section.
 - [ ] Open questions are resolved or clearly listed; unresolved questions block review readiness and approval.
 - [ ] Exactly one status label was applied after the issue update: `open-questions` if any questions remain unanswered, otherwise `ready-for-review`.

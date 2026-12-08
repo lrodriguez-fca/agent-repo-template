@@ -63,8 +63,29 @@ approval. In an issue-assigned cloud session, comments added after assignment do
 automatically resume the agent. After answering an open question, start another
 session with `requirements` selected.
 
+In an interactive local CLI or VS Code session, `requirements` asks the engineer
+one question at a time and incorporates answers without posting each question as
+a comment. Multiple-choice prompts include a stop-and-investigate option; the
+engineer can also stop on an open-ended question. If all questions are answered,
+the agent updates the issue, applies `ready-for-review`, and stops for human
+review in the same session. If the engineer stops or cannot answer, the agent
+saves its draft and answers, lists unresolved questions, applies `open-questions`,
+and posts the current unanswered question unless it is already open. After
+investigating, continue the local session or start another `requirements` session.
+If interactive input is unavailable, the agent uses the non-interactive issue
+comment workflow. Neither path applies `requirements-approved`.
+
 For PR work, comment `@copilot use the orchestrator agent` on the PR.
 See `.github/agents/orchestrator.agent.md`.
+
+## Ambiguity escalation
+
+The ambiguity-escalation agent checks existing questions and answers before posting
+one focused question on the issue or PR. It reports the blocked agent and next step
+to its caller; it does not resume a cloud session automatically. For requirements
+questions, hand off to `requirements` to record the question or answer and affected
+REQ and manage status labels. If an answer changes approved requirements, keep
+implementation paused until the issue is updated, reviewed, and reapproved.
 
 ## Issue-write access
 
@@ -81,6 +102,11 @@ includes its server/tool name. See GitHub's [MCP configuration guide](https://do
 Grant only the access needed for the workflow and store credentials as Agents
 secrets, never in the repository. Write access may also allow applying labels:
 the human-only approval rule is an instruction, not a permission boundary.
+
+The ambiguity-escalation agent likewise needs an authorized issue or PR comment
+tool to post its question. Its profile alone does not grant write access; if posting
+is unavailable or fails, it reports the blocker and question instead of claiming
+the comment was posted.
 
 Principles: agents start on execution, humans decide; ask when ambiguous; security runs
 last; agent definitions change only via reviewed PRs; swap tool connections (MCP), not agents.
