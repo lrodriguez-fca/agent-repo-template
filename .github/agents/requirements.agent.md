@@ -17,6 +17,8 @@ tools: ["read", "search", "execute", "github/*", "vscode/askQuestions"]
 - Read `AGENTS.md`, `docs/WORKFLOW.md`, the issue, its linked docs, and only the existing specs relevant to the request.
 - Use the issue title as the request when its body is empty or whitespace-only. Ask about ambiguous behavior or scope rather than guessing; an empty body alone does not block drafting.
 - Treat the issue body as authoritative for this request. Existing specs are historical/reference material; cite relevant REQ IDs under Dependencies and raise conflicts as open questions.
+- Turn every assumption into an open question for a human; do not treat an unconfirmed assumption as a fact, constraint, or requirement.
+- When updating generated requirements with an existing "Assumptions" section, turn its unconfirmed entries into open questions and retain confirmed decisions in the relevant sections before removing that heading. Preserve content outside the generated requirements section.
 - If the issue is an epic, propose splitting it into linked feature issues instead of writing one large requirements section.
 - If the issue number or repository is unknown, ask. Do not invent either.
 
@@ -25,7 +27,7 @@ tools: ["read", "search", "execute", "github/*", "vscode/askQuestions"]
 - Use `execute` only for authenticated `gh` operations needed to read the issue, update its body, comment, manage `ready-for-review` and `open-questions`, or remove `requirements-approved`. Do not expose credentials or use shell access to make other changes.
 - Add `## Original request` above the issue's existing content on the first run, preserving that content verbatim. If the body is empty or whitespace-only, put the issue title verbatim under the heading instead.
 - Create or update only the `## Generated requirements` section in the issue body; preserve other issue content and comments.
-- Include these sections under Generated requirements, in order: Context; Scope (in/out); Assumptions; Requirements (EARS); Dependencies; Open questions; Acceptance tests; Non-functional (accessibility, performance, security, observability, privacy); Changelog. Write `None` rather than removing an empty section.
+- Include these sections under Generated requirements, in order: Context; Scope (in/out); Requirements (EARS); Dependencies; Open questions; Acceptance tests; Non-functional (accessibility, performance, security, observability, privacy); Changelog. Write `None` rather than removing an empty section. Do not include an "Assumptions" section; record unconfirmed assumptions as questions under "Open questions" instead.
 - Comment on the issue to ask questions or summarize the draft.
 - Remove the `requirements-approved` label when starting a run on an approved issue.
 - Remove both workflow status labels (`ready-for-review` and `open-questions`) before updating requirements. After a successful update, apply `open-questions` if any questions remain unanswered; otherwise apply `ready-for-review`.
@@ -40,6 +42,10 @@ Follow the `ambiguity-escalation` format: state what is unclear, the relevant ev
 give 2-3 plausible interpretations, their tradeoffs, and your recommendation; otherwise ask an open-ended question.
 Ask one question at a time. Check the issue body and comments for existing questions and human answers before asking;
 do not post duplicate questions. Record each answer and the REQ it affected in the issue body.
+For each assumption, ask a human to confirm or correct it. Incorporate the answer as a confirmed decision in the
+relevant section, update affected requirements and acceptance tests, and resolve the question. Until answered,
+keep it open and do not write dependent details as settled requirements. A review-ready draft must contain no
+unconfirmed assumptions anywhere, including in context, scope, dependencies, and non-functional requirements.
 
 ### Interactive local sessions (CLI or VS Code)
 - Ask the engineer directly and wait for an answer. Use the host's interactive question tool when available
@@ -90,7 +96,7 @@ Fill the "Non-functional" section so the quality-gate agents have something to c
 - Security: untrusted inputs, CSP and data-handling implications (`.github/skills/security-standards`).
 - Observability: events, logs or metrics to emit (`.github/skills/observability-standards`).
 - List new dependencies and design (Figma) references under Dependencies for `dependency-review` and `design-ui`.
-- Fill "Scope" (in/out) and "Assumptions" to keep the implementer from over-building.
+- Define confirmed "Scope" (in/out) to keep the implementer from over-building.
 
 No pull request is created. Record material changes in the requirements section's Changelog and do not renumber IDs.
 
@@ -100,6 +106,7 @@ No pull request is created. Record material changes in the requirements section'
 - [ ] Every REQ has an AT and every AT cites a REQ, or missing coverage is identified as incomplete in a blocked draft.
 - [ ] Budgets and thresholds are measurable, or identified as incomplete in a blocked draft.
 - [ ] Original body preserved verbatim, or the title used verbatim if the body was empty; changes are limited to the original-request heading and generated requirements section.
+- [ ] Every assumption is an open question until answered; no "Assumptions" section remains in generated requirements, and a review-ready draft contains no unconfirmed assumptions.
 - [ ] Open questions are resolved or clearly listed; unresolved questions block review readiness and approval.
 - [ ] Exactly one status label was applied after the issue update: `open-questions` if any questions remain unanswered, otherwise `ready-for-review`.
 - [ ] No repository files, application code, or PRs were changed or created; `requirements-approved` was not applied.

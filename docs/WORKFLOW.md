@@ -31,6 +31,11 @@ the final human review and merge gate.
 - `ready-for-review` and `open-questions` are mutually exclusive status labels.
 - `ready-for-review` means requirements were drafted for human review; it is not an
   approval signal. Humans apply `requirements-approved` only after reviewing the draft.
+- Every assumption becomes an open question for a human. Generated requirements have
+  no `Assumptions` section; confirmed answers become decisions in the relevant
+  sections. Unconfirmed assumptions block `ready-for-review`. On reruns, the agent
+  converts existing generated assumptions to questions or confirmed decisions before
+  removing that section, while preserving content outside generated requirements.
 - The agent may update the issue body and comment on the issue. It may remove
   `requirements-approved` when rerun on an issue carrying that label, but only a human
   applies it after reviewing the current issue body.

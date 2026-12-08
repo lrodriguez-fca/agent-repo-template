@@ -6,7 +6,6 @@ Status: Draft | Approved   Owner: <human>   Issue: <link>
 ## Scope
 In scope:
 Out of scope:
-## Assumptions
 ## Requirements (EARS)
 - REQ-001: When <trigger>, the <system> shall <response>.
 - REQ-002: If <unwanted condition>, then the <system> shall <response>.
