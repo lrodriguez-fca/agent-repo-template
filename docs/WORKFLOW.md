@@ -70,8 +70,11 @@ session with `requirements` selected.
 
 In an interactive local CLI or VS Code session, `requirements` asks the engineer
 one question at a time and incorporates answers without posting each question as
-a comment. Multiple-choice prompts include a stop-and-investigate option; the
-engineer can also stop on an open-ended question. If all questions are answered,
+a comment. Multiple-choice prompts offer three plausible suggested answers, an
+`Other` free-text option, and `Stop and investigate` as the final option in the
+same list (option 5 when there are three suggested answers), not outside it; if fewer
+choices are plausible, the agent does not invent extras. The engineer can also
+stop on an open-ended question. If all questions are answered,
 the agent updates the issue, applies `ready-for-review`, and stops for human
 review in the same session. If the engineer stops or cannot answer, the agent
 saves its draft and answers, lists unresolved questions, applies `open-questions`,

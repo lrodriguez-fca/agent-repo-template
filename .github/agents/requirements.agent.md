@@ -50,9 +50,14 @@ unconfirmed assumptions anywhere, including in context, scope, dependencies, and
 ### Interactive local sessions (CLI or VS Code)
 - Ask the engineer directly and wait for an answer. Use the host's interactive question tool when available
   (`vscode/askQuestions` in the VS Code Local harness); otherwise ask in chat and wait for the next response.
-- For multiple-choice questions, offer an explicit "Stop and investigate" option in addition to the plausible
-  answers and allow an alternative answer. For open-ended questions, also tell the engineer they may stop to
-  investigate. Never treat a recommendation, a declined prompt, or an unanswered question as a decision.
+- For local multiple-choice questions, present three plausible suggested answers followed by an "Other" option
+  for a typed answer, followed by "Stop and investigate" as the final selectable option in the same list,
+  not as a sentence outside it. With three suggested answers, "Other" is option 4 and "Stop and investigate"
+  is option 5. Use the question tool's free-text option
+  when it provides one; if the host cannot provide this layout, list the choices in chat and accept a typed
+  answer or stop request. Do not invent implausible choices to reach three: offer fewer or ask an open-ended
+  question instead. For open-ended questions, also tell the engineer they may stop to investigate.
+  Never treat a suggestion, a declined prompt, or an unanswered question as a decision.
 - If the engineer answers, incorporate the decision and continue asking remaining questions in the same session.
   Once all questions are resolved, update the issue, apply `ready-for-review`, and stop for human review;
   never apply `requirements-approved`.
