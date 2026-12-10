@@ -31,11 +31,14 @@ the final human review and merge gate.
 - `ready-for-review` and `open-questions` are mutually exclusive status labels.
 - `ready-for-review` means requirements were drafted for human review; it is not an
   approval signal. Humans apply `requirements-approved` only after reviewing the draft.
-- Every assumption becomes an open question for a human. Generated requirements have
-  no `Assumptions` section; confirmed answers become decisions in the relevant
-  sections. Unconfirmed assumptions block `ready-for-review`. On reruns, the agent
-  converts existing generated assumptions to questions or confirmed decisions before
-  removing that section, while preserving content outside generated requirements.
+- Every unconfirmed consequential assumption becomes an open question for a human;
+  supported inferences and inconsequential implementation choices do not need
+  confirmation. The shared decision table defines the distinction. Generated
+  requirements have no `Assumptions` section; confirmed answers become decisions in
+  the relevant sections. Unconfirmed consequential assumptions block
+  `ready-for-review`. On reruns, the agent converts consequential assumptions to
+  questions and retains confirmed decisions or supported inferences before removing
+  that section, while preserving content outside generated requirements.
 - The agent may update the issue body and comment on the issue. It may remove
   `requirements-approved` when rerun on an issue carrying that label, but only a human
   applies it after reviewing the current issue body.
@@ -85,7 +88,8 @@ See `.github/agents/orchestrator.agent.md`.
 ## Ambiguity escalation
 
 `.github/agents/ambiguity-escalation.agent.md` is the source of truth for shared
-question handling. Requirements, implementation, review, and other agents read and
+decision-making and question handling, including when to ask, proceed, or block.
+Requirements, implementation, review, and other agents read and
 apply its shared section directly; they do not need a specialist handoff to ask.
 Each agent retains its own role, tool restrictions, and write permissions.
 

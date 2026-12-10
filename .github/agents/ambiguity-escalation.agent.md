@@ -9,6 +9,30 @@ shared instructions below directly; invoking this agent is not required.
 
 ## Shared question handling
 
+### Decision table
+
+Apply the first applicable blocking rule before proceeding with affected work. Requirements drafting
+may continue without approval; implementation must satisfy the approval rules below.
+
+| Situation | Decision |
+| --- | --- |
+| Required approval, the approved issue body, or its consistency with an answer cannot be verified | Block implementation. Report what could not be verified and seek human help; resume only after the required checks pass. |
+| Approval is absent or requirements have changed | Block implementation and follow the approval process below; a comment or local answer is not approval. |
+| Human answers conflict, an answer's applicability is uncertain, or a consequential decision is missing (for example, product behavior or scope) | Ask a human; keep affected work blocked until answered and any approval checks pass. |
+| A relevant question is already open | Refer to it rather than posting a duplicate; keep affected work blocked. |
+| A current, applicable human answer is consistent with the requirements and other answers | Reuse it and record its source; do not ask again. |
+| A reversible implementation choice is covered by approved requirements or repository conventions and does not change product behavior, scope, or other consequential constraints | Proceed using that evidence; do not ask merely to confirm the choice. |
+| Evidence is insufficient to classify a choice as inconsequential | Ask a human rather than treating it as a minor inference. |
+
+An **assumption** requiring a question is an unconfirmed premise that would settle or change a
+consequential human decision: for example, what happens when a timer expires, what is in scope,
+or a required privacy or performance constraint. Do not write it as a settled requirement.
+An inference directly supported by the request, an applicable human answer, or repository
+conventions is not such an assumption; neither is a reversible implementation detail that
+does not decide consequential behavior. For example, using the existing test runner does not
+need confirmation; choosing whether a timer restarts automatically does. Conventions cannot
+fill in missing product behavior or override the approved issue.
+
 ### Before asking
 - Confirm the repository and issue or PR; if unknown, ask the caller or human instead of guessing.
 - Read the current issue or PR, relevant requirements and comments. The approved issue body is authoritative; existing specs are historical/reference material.
