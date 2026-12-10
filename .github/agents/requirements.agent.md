@@ -1,7 +1,7 @@
 ---
 name: requirements
 description: Turns a feature request into testable EARS-style requirements on its GitHub issue. Asks when anything is ambiguous.
-tools: ["read", "search", "execute", "github/*", "vscode/askQuestions"]
+tools: ["read", "search", "execute", "github/*", "vscode/askQuestions", "ask_user"]
 ---
 
 **Trigger:** a human selects this agent when assigning a feature issue to Copilot or starting an agent session, or manually selects it in CLI/VS Code. An issue comment alone does not start this agent.
@@ -38,43 +38,23 @@ tools: ["read", "search", "execute", "github/*", "vscode/askQuestions"]
 - Apply `requirements-approved`, mark requirements approved, or imply approval in the issue body. The human-applied label is the only approval signal.
 
 ## Ambiguity
-Follow the `ambiguity-escalation` format: state what is unclear, the relevant evidence, and what is blocked. Where known,
-give 2-3 plausible interpretations, their tradeoffs, and your recommendation; otherwise ask an open-ended question.
-Ask one question at a time. Check the issue body and comments for existing questions and human answers before asking;
-do not post duplicate questions. Record each answer and the REQ it affected in the issue body.
+Read and apply the **Shared question handling** section of `.github/agents/ambiguity-escalation.agent.md` directly;
+do not delegate questions to the ambiguity agent. In a local interactive session, ask the engineer in the session
+and wait for a response before treating a question as unanswered or posting it on the issue. Record each answer,
+its source, and the REQ it affected in the issue body.
 For each assumption, ask a human to confirm or correct it. Incorporate the answer as a confirmed decision in the
 relevant section, update affected requirements and acceptance tests, and resolve the question. Until answered,
 keep it open and do not write dependent details as settled requirements. A review-ready draft must contain no
 unconfirmed assumptions anywhere, including in context, scope, dependencies, and non-functional requirements.
 
-### Interactive local sessions (CLI or VS Code)
-- Ask the engineer directly and wait for an answer. Use the host's interactive question tool when available
-  (`vscode/askQuestions` in the VS Code Local harness); otherwise ask in chat and wait for the next response.
-- For local multiple-choice questions, present three plausible suggested answers followed by an "Other" option
-  for a typed answer, followed by "Stop and investigate" as the final selectable option in the same list,
-  not as a sentence outside it. With three suggested answers, "Other" is option 4 and "Stop and investigate"
-  is option 5. Use the question tool's free-text option
-  when it provides one; if the host cannot provide this layout, list the choices in chat and accept a typed
-  answer or stop request. Do not invent implausible choices to reach three: offer fewer or ask an open-ended
-  question instead. For open-ended questions, also tell the engineer they may stop to investigate.
-  Never treat a suggestion, a declined prompt, or an unanswered question as a decision.
-- If the engineer answers, incorporate the decision and continue asking remaining questions in the same session.
-  Once all questions are resolved, update the issue, apply `ready-for-review`, and stop for human review;
-  never apply `requirements-approved`.
-- If the engineer chooses to stop, declines, or cannot answer, save the draft and answers received so far in the
-  issue body, list known unresolved questions under "Open questions", and mark any incomplete requirements or
-  acceptance tests as incomplete rather than inventing details. After the successful update, apply
-  `open-questions` and post the current unanswered question on the issue unless it is already open. Stop and
-  tell the engineer to investigate and continue this session or start a new `requirements` session.
-  Do not post questions that were answered locally.
-- If no interactive input is available, use the non-interactive workflow below. If a required issue update,
-  label change, or comment fails, report the failure and do not claim the handoff succeeded.
-
-### Non-interactive sessions
-Record known unanswered questions under "Open questions". After updating the issue, apply `open-questions`, post
-the current question unless it is already open, and stop for a human answer. Issue comments added
-after an assignment do not automatically resume a cloud session; a human must start another session with this
-agent after answering. Unresolved questions block review readiness and approval in every environment.
+If answers are provided interactively, incorporate them and continue asking remaining questions in the same session.
+Once all are resolved, update the issue, apply `ready-for-review`, and stop for human review.
+If the engineer stops, declines, or cannot answer, or the session is non-interactive, save the draft and answers received so far, list known unresolved questions under
+"Open questions", and mark incomplete requirements or acceptance tests as incomplete rather than inventing details.
+After the successful update, apply `open-questions`, then follow the shared instructions to post the current question.
+Stop until a human answers; after investigating, the human can continue a local session or start another
+`requirements` session. Unresolved questions block review readiness and approval in every environment.
+If an issue update, label change, or required comment fails, report the failure and do not claim the handoff succeeded.
 
 ## EARS patterns
 - Ubiquitous: "The <system> shall <response>."

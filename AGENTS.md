@@ -16,6 +16,8 @@ Vite, TypeScript, Vitest + Testing Library (unit/component, axe), Playwright + a
 - Requirements use EARS syntax; each requirement has an ID (e.g. `REQ-001`).
 - Agents execute; humans decide. Two human gates: requirements approval on the issue
   and review/merge of the implementation PR.
+- For consequential ambiguity, read and apply the shared question-handling instructions
+  in `.github/agents/ambiguity-escalation.agent.md` directly; do not delegate merely to ask.
 - Quality gate order (always): testing, accessibility, performance, code-review, security.
 
 ## Agents

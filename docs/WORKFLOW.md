@@ -10,7 +10,7 @@ feature issue -> requirements agent updates issue body
               -> quality gates, fixed order: testing > accessibility > performance > code-review > security
               -> observability -> deployment (optional)
               -> consolidation-helper summary -> [HUMAN reviews & merges]
-(any agent -> ambiguity-escalation pauses for a human; ci-auto-fix runs on CI failure)
+(any agent -> applies ambiguity-escalation instructions directly; ci-auto-fix runs on CI failure)
 ```
 
 The approved issue body is the sole source of truth for new feature requirements.
@@ -68,32 +68,32 @@ approval. In an issue-assigned cloud session, comments added after assignment do
 automatically resume the agent. After answering an open question, start another
 session with `requirements` selected.
 
-In an interactive local CLI or VS Code session, `requirements` asks the engineer
-one question at a time and incorporates answers without posting each question as
-a comment. Multiple-choice prompts offer three plausible suggested answers, an
-`Other` free-text option, and `Stop and investigate` as the final option in the
-same list (option 5 when there are three suggested answers), not outside it; if fewer
-choices are plausible, the agent does not invent extras. The engineer can also
-stop on an open-ended question. If all questions are answered,
-the agent updates the issue, applies `ready-for-review`, and stops for human
-review in the same session. If the engineer stops or cannot answer, the agent
-saves its draft and answers, lists unresolved questions, applies `open-questions`,
-and posts the current unanswered question unless it is already open. After
-investigating, continue the local session or start another `requirements` session.
-If interactive input is unavailable, the agent uses the non-interactive issue
-comment workflow. Neither path applies `requirements-approved`.
+The `requirements` agent applies the shared ambiguity instructions directly.
+In a local interactive session, it asks in the session and waits for an answer
+before posting a question to the issue. A missing interactive question tool
+does not make the chat non-interactive; the agent can ask in chat instead.
+If all questions are answered interactively, it updates the issue, applies
+`ready-for-review`, and stops for human review in the same session. If a question
+remains unanswered, it saves its draft and answers, lists unresolved questions,
+applies `open-questions`, and follows the shared instructions for posting the
+question. After investigating, continue the local session or start another
+`requirements` session. Neither path applies `requirements-approved`.
 
 For PR work, comment `@copilot use the orchestrator agent` on the PR.
 See `.github/agents/orchestrator.agent.md`.
 
 ## Ambiguity escalation
 
-The ambiguity-escalation agent checks existing questions and answers before posting
-one focused question on the issue or PR. It reports the blocked agent and next step
-to its caller; it does not resume a cloud session automatically. For requirements
-questions, hand off to `requirements` to record the question or answer and affected
-REQ and manage status labels. If an answer changes approved requirements, keep
-implementation paused until the issue is updated, reviewed, and reapproved.
+`.github/agents/ambiguity-escalation.agent.md` is the source of truth for shared
+question handling. Requirements, implementation, review, and other agents read and
+apply its shared section directly; they do not need a specialist handoff to ask.
+Each agent retains its own role, tool restrictions, and write permissions.
+
+The requirements agent owns recording requirements questions and answers in the
+issue and managing status labels. When the ambiguity agent is used standalone,
+it returns a structured handoff and does not edit the issue body or labels. See its
+shared approval rules before resuming implementation; issue-assigned cloud sessions
+do not automatically resume when a human replies.
 
 ## Issue-write access
 
