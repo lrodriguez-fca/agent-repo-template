@@ -1,10 +1,10 @@
 ## Summary
 Requirements issue: <!-- link the approved GitHub issue -->
 
-## Agent summary
-<!-- consolidated by orchestrator: testing, accessibility, performance, code-review, security, observability -->
+## Workflow summary
+<!-- consolidated by orchestrator: observability, testing, accessibility, performance, code-review, security -->
 
 ## Human checklist
 - [ ] Approved issue requirements all met
-- [ ] Agent fixes reviewed (labelled commits)
+- [ ] Workflow fixes reviewed (labelled commits)
 - [ ] CI green, no gates weakened
